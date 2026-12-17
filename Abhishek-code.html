@@ -848,19 +848,20 @@
       /* =====================================================================
 1. FIXED DEFAULT IMAGES, CONSTANTS, FORMATS, THEMES & DEFAULTS
       ===================================================================== */
-      // Place these files in the same GitHub folder as index.html.
-      // You can also put a direct https:// URL or a data:image/... base64 string here.
+      // Same-folder paths work directly on GitHub Pages; raw GitHub URL is a backup for local preview.
       const FIXED_GROUP_PHOTO_CANDIDATES = [
-        'group-photo.jpg',
-        'group-photo.png',
-        'group-photo.jpeg',
-        'group-photo.webp'
+        './group-photo.jpg',
+        './group-photo.png',
+        './group-photo.jpeg',
+        './group-photo.webp',
+        'https://raw.githubusercontent.com/Lazyboyharsh/djym-abhishek/main/group-photo.jpg'
       ];
       const FIXED_LOGO_CANDIDATES = [
-        'logo.png',
-        'logo.jpg',
-        'logo.jpeg',
-        'logo.webp'
+        './logo.png',
+        './logo.jpg',
+        './logo.jpeg',
+        './logo.webp',
+        'https://raw.githubusercontent.com/Lazyboyharsh/djym-abhishek/main/logo.png'
       ];
 
       const STORAGE_KEYS = {
@@ -2645,8 +2646,15 @@
 
       const photoInput = document.getElementById('groupPhotoInput');
       const dropzone = document.getElementById('photoDropzone');
-      dropzone.addEventListener('click', () => photoInput.click());
-      document.getElementById('btnUploadPhoto').addEventListener('click', () => photoInput.click());
+      if (dropzone) {
+        dropzone.addEventListener('click', () => { if (photoInput) photoInput.click(); });
+        ['dragenter', 'dragover'].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add('drag-over'); }));
+        ['dragleave', 'drop'].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove('drag-over'); }));
+        dropzone.addEventListener('drop', (e) => {
+          if (e.dataTransfer.files[0]) handleGroupPhotoUpload(e.dataTransfer.files[0]);
+        });
+      }
+      document.getElementById('btnUploadPhoto').addEventListener('click', () => { if (photoInput) photoInput.click(); });
       document.getElementById('btnResetPhotoFixed').addEventListener('click', () => {
         safeRemoveStorage(STORAGE_KEYS.groupPhoto);
         loadFixedGroupPhoto(true);
@@ -2659,15 +2667,12 @@
         updateMediaStatusUI();
         showToast('Group photo removed for this session.');
       });
-      photoInput.addEventListener('change', (e) => {
-        if (e.target.files[0]) handleGroupPhotoUpload(e.target.files[0]);
-        e.target.value = '';
-      });
-      ['dragenter', 'dragover'].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add('drag-over'); }));
-      ['dragleave', 'drop'].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove('drag-over'); }));
-      dropzone.addEventListener('drop', (e) => {
-        if (e.dataTransfer.files[0]) handleGroupPhotoUpload(e.dataTransfer.files[0]);
-      });
+      if (photoInput) {
+        photoInput.addEventListener('change', (e) => {
+          if (e.target.files[0]) handleGroupPhotoUpload(e.target.files[0]);
+          e.target.value = '';
+        });
+      }
 
       document.getElementById('zoomSlider').addEventListener('input', (e) => {
         state.photoZoom = parseFloat(e.target.value);
@@ -2684,7 +2689,7 @@
       document.getElementById('softFadeToggle').addEventListener('change', (e) => { state.softFade = e.target.checked; });
 
       const logoInput = document.getElementById('logoInput');
-      document.getElementById('btnUploadLogo').addEventListener('click', () => logoInput.click());
+      document.getElementById('btnUploadLogo').addEventListener('click', () => { if (logoInput) logoInput.click(); });
       document.getElementById('btnResetLogoFixed').addEventListener('click', () => {
         safeRemoveStorage(STORAGE_KEYS.logo);
         loadFixedLogo(true);
@@ -2697,22 +2702,24 @@
         updateMediaStatusUI();
         showToast('Default DJYM vector seal restored.');
       });
-      logoInput.addEventListener('change', (e) => {
-        if (e.target.files[0]) {
-          loadImageFromFile(e.target.files[0], (img, dataUrl) => {
-            ++logoLoadToken;
-            state.logoImg = img;
-            const savedState = persistUpload(STORAGE_KEYS.logo, dataUrl, img, true);
-            state.logoSource = (savedState === 'saved' || savedState === 'saved-compressed') ? 'saved' : 'custom';
-            updateMediaStatusUI();
-            if (savedState === 'saved') showToast('Custom DJYM logo updated & saved in browser.');
-            else if (savedState === 'saved-compressed') showToast('Custom DJYM logo updated (compressed copy saved).');
-            else if (savedState === 'too-large') showToast('Custom DJYM logo loaded (too large to save).', 3200);
-            else showToast('Custom DJYM logo loaded for this session.');
-          });
-        }
-        e.target.value = '';
-      });
+      if (logoInput) {
+        logoInput.addEventListener('change', (e) => {
+          if (e.target.files[0]) {
+            loadImageFromFile(e.target.files[0], (img, dataUrl) => {
+              ++logoLoadToken;
+              state.logoImg = img;
+              const savedState = persistUpload(STORAGE_KEYS.logo, dataUrl, img, true);
+              state.logoSource = (savedState === 'saved' || savedState === 'saved-compressed') ? 'saved' : 'custom';
+              updateMediaStatusUI();
+              if (savedState === 'saved') showToast('Custom DJYM logo updated & saved in browser.');
+              else if (savedState === 'saved-compressed') showToast('Custom DJYM logo updated (compressed copy saved).');
+              else if (savedState === 'too-large') showToast('Custom DJYM logo loaded (too large to save).', 3200);
+              else showToast('Custom DJYM logo loaded for this session.');
+            });
+          }
+          e.target.value = '';
+        });
+      }
 
       document.getElementById('rememberUploadsToggle').addEventListener('change', (e) => {
         state.rememberUploads = e.target.checked;
