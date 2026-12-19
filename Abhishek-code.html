@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>धर्म जागृति युवा मंडल (DJYM) — Animated Poster Studio</title>
 
-  <!-- Google Fonts: Sacred Devanagari & Clean UI (No External JS Scripts) -->
+  <!-- Google Fonts: Sacred Devanagari, Festive Birthday Display & Clean UI (No External JS Scripts) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@500;600;700;800;900&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800;900&family=Noto+Sans+Devanagari:wght@500;600;700;800;900&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -180,6 +180,48 @@
       margin-top: 2px;
     }
 
+    /* Template Switcher */
+    .template-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.32);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 13px;
+    }
+
+    .tpl-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tpl-btn:hover { color: var(--text); }
+    .tpl-btn.active {
+      background: linear-gradient(135deg, rgba(229, 181, 77, 0.24), rgba(200, 148, 40, 0.16));
+      border-color: rgba(229, 181, 77, 0.65);
+      color: #f9dc84;
+    }
+    .tpl-btn.tpl-bday.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(245, 199, 84, 0.18));
+      border-color: rgba(96, 165, 250, 0.72);
+      color: #ffffff;
+    }
+
+    .birthday-only { display: none; }
+    body.tpl-birthday .abhishek-only { display: none !important; }
+    body.tpl-birthday .birthday-only { display: block; }
+    body.tpl-birthday .toggle-row.birthday-only { display: flex; }
+
     .section-title {
       font-size: 11.5px;
       font-weight: 700;
@@ -274,6 +316,7 @@
 
     input[type="text"],
     input[type="number"],
+    textarea,
     select {
       width: 100%;
       background: rgba(0, 0, 0, 0.34);
@@ -286,8 +329,14 @@
       outline: none;
       transition: border-color 0.15s ease;
     }
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+      line-height: 1.45;
+    }
     input[type="text"]:focus,
     input[type="number"]:focus,
+    textarea:focus,
     select:focus { border-color: var(--accent); }
 
     input[type="range"] {
@@ -548,6 +597,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <input type="file" id="groupPhotoInput" class="hidden-input" accept="image/*" />
+  <input type="file" id="bdayPhotoInput" class="hidden-input" accept="image/*" />
   <input type="file" id="logoInput" class="hidden-input" accept="image/*" />
 
   <div class="app-shell">
@@ -589,7 +639,15 @@
             <div class="brand-title">DJYM Animated Poster Studio</div>
             <div class="brand-sub">100% Native Canvas &bull; GIF, Video &amp; HD PNG</div>
           </div>
-          <button type="button" class="icon-btn" id="btnResetDefaults" title="Reset all defaults">Reset</button>
+          <button type="button" class="icon-btn" id="btnResetDefaults" title="Reset current template defaults">Reset</button>
+        </div>
+
+        <div class="section-title" style="margin-bottom:6px;">
+          <span>Poster Template</span>
+        </div>
+        <div class="template-switch" role="tablist" aria-label="Poster Template Selector">
+          <button type="button" class="tpl-btn active" id="tplAbhishek" data-tpl="abhishek">Abhishek Poster</button>
+          <button type="button" class="tpl-btn tpl-bday" id="tplBirthday" data-tpl="birthday">Birthday Wish</button>
         </div>
 
         <div class="section-title">
@@ -673,88 +731,169 @@
             </div>
           </div>
 
-          <div class="field">
-            <span class="field-label">Devotional Theme</span>
-            <div class="grid-2">
-              <button type="button" class="btn theme-btn active" data-theme="kesariya">
-                <span class="swatch" style="background:#f5c542;"></span>केसरिया उत्सव
-              </button>
-              <button type="button" class="btn theme-btn" data-theme="dilwara">
-                <span class="swatch" style="background:#f3e7d1;"></span>दिलवाड़ा मार्बल
-              </button>
-              <button type="button" class="btn theme-btn" data-theme="panchranga">
-                <span class="swatch" style="background:#1b3b82;"></span>पंचरंगी हेरिटेज
-              </button>
-              <button type="button" class="btn theme-btn" data-theme="siddhashila">
-                <span class="swatch" style="background:#121b3d;"></span>सिद्धशिला रात्रि
-              </button>
+          <!-- ABHISHEK DESIGN CONTROLS -->
+          <div class="abhishek-only">
+            <div class="field">
+              <span class="field-label">Devotional Theme</span>
+              <div class="grid-2">
+                <button type="button" class="btn theme-btn active" data-theme="kesariya">
+                  <span class="swatch" style="background:#f5c542;"></span>केसरिया उत्सव
+                </button>
+                <button type="button" class="btn theme-btn" data-theme="dilwara">
+                  <span class="swatch" style="background:#f3e7d1;"></span>दिलवाड़ा मार्बल
+                </button>
+                <button type="button" class="btn theme-btn" data-theme="panchranga">
+                  <span class="swatch" style="background:#1b3b82;"></span>पंचरंगी हेरिटेज
+                </button>
+                <button type="button" class="btn theme-btn" data-theme="siddhashila">
+                  <span class="swatch" style="background:#121b3d;"></span>सिद्धशिला रात्रि
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="invocationSelect">Sacred Invocation (Top Center)</label>
+              <select id="invocationSelect">
+                <option value="॥ जय जिनेन्द्र ॥" selected>॥ जय जिनेन्द्र ॥</option>
+                <option value="॥ श्री वीतरागाय नमः ॥">॥ श्री वीतरागाय नमः ॥</option>
+                <option value="">None (Hide)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="particleSelect">Particle Atmosphere</label>
+              <select id="particleSelect">
+                <option value="lotus" selected>Lotus Petals</option>
+                <option value="shimmer">Gentle Shimmer</option>
+                <option value="minimal">Serene Minimal</option>
+              </select>
+            </div>
+
+            <div class="toggle-row">
+              <span>Hero Number Count-Up (520 &rarr; 565)</span>
+              <input type="checkbox" id="countUpToggle" />
             </div>
           </div>
 
-          <div class="field">
-            <label class="field-label" for="invocationSelect">Sacred Invocation (Top Center)</label>
-            <select id="invocationSelect">
-              <option value="॥ जय जिनेन्द्र ॥" selected>॥ जय जिनेन्द्र ॥</option>
-              <option value="॥ श्री वीतरागाय नमः ॥">॥ श्री वीतरागाय नमः ॥</option>
-              <option value="">None (Hide)</option>
-            </select>
-          </div>
+          <!-- BIRTHDAY DESIGN CONTROLS -->
+          <div class="birthday-only">
+            <div class="field">
+              <span class="field-label">Birthday Vibe Theme</span>
+              <div class="grid-2">
+                <button type="button" class="btn bday-theme-btn active" data-btheme="royalNavy">
+                  <span class="swatch" style="background:#0a2562;"></span>Royal DJYM
+                </button>
+                <button type="button" class="btn bday-theme-btn" data-btheme="midnightGold">
+                  <span class="swatch" style="background:#f2c14e;"></span>Gala Gold
+                </button>
+                <button type="button" class="btn bday-theme-btn" data-btheme="festiveCrimson">
+                  <span class="swatch" style="background:#8a1228;"></span>Festive Red
+                </button>
+                <button type="button" class="btn bday-theme-btn" data-btheme="skyParty">
+                  <span class="swatch" style="background:#0f6c9a;"></span>Sky Confetti
+                </button>
+              </div>
+            </div>
 
-          <div class="field">
-            <label class="field-label" for="particleSelect">Particle Atmosphere</label>
-            <select id="particleSelect">
-              <option value="lotus" selected>Lotus Petals</option>
-              <option value="shimmer">Gentle Shimmer</option>
-              <option value="minimal">Serene Minimal</option>
-            </select>
-          </div>
+            <div class="field">
+              <label class="field-label" for="bdayParticleSelect">Celebration Atmosphere</label>
+              <select id="bdayParticleSelect">
+                <option value="party" selected>Confetti, Balloons &amp; Sparkles</option>
+                <option value="confetti">Confetti &amp; Sparkles</option>
+                <option value="sparkle">Golden Bokeh &amp; Sparkles</option>
+                <option value="minimal">Clean Shimmer Only</option>
+              </select>
+            </div>
 
-          <div class="toggle-row">
-            <span>Hero Number Count-Up (520 &rarr; 565)</span>
-            <input type="checkbox" id="countUpToggle" />
+            <div class="toggle-row birthday-only">
+              <span>Photo Breathing Zoom (Ken Burns)</span>
+              <input type="checkbox" id="bdayBreatheToggle" checked />
+            </div>
+            <div class="toggle-row birthday-only">
+              <span>Floating Side Balloons</span>
+              <input type="checkbox" id="bdayBalloonsToggle" checked />
+            </div>
+            <div class="helper-note" style="margin-top:6px;">
+              Built for high-energy wishes: rotating spotlight rays, animated DJYM badges, cascading highlight wave, confetti, bokeh, and glossy photo shimmer.
+            </div>
           </div>
         </div>
 
         <!-- TAB: PHOTOS -->
         <div class="tab-pane" id="tab-photos">
-          <div class="field">
-            <span class="field-label">
-              <span>Group Photo (Arched Frame)</span>
-              <span class="val" id="groupPhotoStatus">Checking...</span>
-            </span>
-            <div class="dropzone" id="photoDropzone">
-              Click or drop your group photo here<br />
-              <span style="color:var(--muted);font-size:11px;">Overrides the fixed repo photo whenever you need</span>
+          <!-- ABHISHEK GROUP PHOTO -->
+          <div class="abhishek-only">
+            <div class="field">
+              <span class="field-label">
+                <span>Group Photo (Arched Frame)</span>
+                <span class="val" id="groupPhotoStatus">Checking...</span>
+              </span>
+              <div class="dropzone" id="photoDropzone">
+                Click or drop your group photo here<br />
+                <span style="color:var(--muted);font-size:11px;">Overrides the fixed repo photo whenever you need</span>
+              </div>
+              <div class="grid-3" style="margin-top:6px;">
+                <button type="button" class="btn" id="btnUploadPhoto">Upload</button>
+                <button type="button" class="btn" id="btnResetPhotoFixed">Use Fixed</button>
+                <button type="button" class="btn danger" id="btnRemovePhoto">Remove</button>
+              </div>
             </div>
-            <div class="grid-3" style="margin-top:6px;">
-              <button type="button" class="btn" id="btnUploadPhoto">Upload</button>
-              <button type="button" class="btn" id="btnResetPhotoFixed">Use Fixed</button>
-              <button type="button" class="btn danger" id="btnRemovePhoto">Remove</button>
+
+            <div class="field">
+              <label class="field-label" for="zoomSlider">Zoom <span class="val" id="zoomVal">100%</span></label>
+              <input type="range" id="zoomSlider" min="0.7" max="2.5" step="0.02" value="1" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="panXSlider">Pan X <span class="val" id="panXVal">0%</span></label>
+              <input type="range" id="panXSlider" min="-50" max="50" step="1" value="0" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="panYSlider">Pan Y <span class="val" id="panYVal">0%</span></label>
+              <input type="range" id="panYSlider" min="-50" max="50" step="1" value="0" />
+            </div>
+            <div class="toggle-row">
+              <span>Soft Top Fade Blend</span>
+              <input type="checkbox" id="softFadeToggle" checked />
             </div>
           </div>
 
-          <div class="field">
-            <label class="field-label" for="zoomSlider">Zoom <span class="val" id="zoomVal">100%</span></label>
-            <input type="range" id="zoomSlider" min="0.7" max="2.5" step="0.02" value="1" />
-          </div>
-          <div class="field">
-            <label class="field-label" for="panXSlider">Pan X <span class="val" id="panXVal">0%</span></label>
-            <input type="range" id="panXSlider" min="-50" max="50" step="1" value="0" />
-          </div>
-          <div class="field">
-            <label class="field-label" for="panYSlider">Pan Y <span class="val" id="panYVal">0%</span></label>
-            <input type="range" id="panYSlider" min="-50" max="50" step="1" value="0" />
-          </div>
-          <div class="toggle-row">
-            <span>Soft Top Fade Blend</span>
-            <input type="checkbox" id="softFadeToggle" checked />
+          <!-- BIRTHDAY PHOTO -->
+          <div class="birthday-only">
+            <div class="field">
+              <span class="field-label">
+                <span>Birthday Photo (Center Card)</span>
+                <span class="val" id="bdayPhotoStatus">None</span>
+              </span>
+              <div class="dropzone" id="bdayPhotoDropzone">
+                Click or drop birthday photo here<br />
+                <span style="color:var(--muted);font-size:11px;">Loaded locally &mdash; works smoothly with GIF, Video &amp; PNG exports</span>
+              </div>
+              <div class="grid-2" style="margin-top:6px;">
+                <button type="button" class="btn" id="btnUploadBdayPhoto">Upload Photo</button>
+                <button type="button" class="btn danger" id="btnRemoveBdayPhoto">Remove Photo</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="bdayZoomSlider">Zoom <span class="val" id="bdayZoomVal">100%</span></label>
+              <input type="range" id="bdayZoomSlider" min="0.7" max="2.5" step="0.02" value="1" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="bdayPanXSlider">Pan X <span class="val" id="bdayPanXVal">0%</span></label>
+              <input type="range" id="bdayPanXSlider" min="-50" max="50" step="1" value="0" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="bdayPanYSlider">Pan Y <span class="val" id="bdayPanYVal">0%</span></label>
+              <input type="range" id="bdayPanYSlider" min="-50" max="50" step="1" value="0" />
+            </div>
           </div>
 
           <hr style="border:none;border-top:1px solid var(--border-subtle);margin:12px 0;" />
 
+          <!-- SHARED LOGO -->
           <div class="field">
             <span class="field-label">
-              <span>Circular DJYM Logo</span>
+              <span>Circular DJYM Logo (Shared)</span>
               <span class="val" id="logoStatus">Checking...</span>
             </span>
             <div class="grid-3">
@@ -769,53 +908,93 @@
             <input type="checkbox" id="rememberUploadsToggle" checked />
           </div>
           <div class="helper-note" style="margin-top:6px;">
-            For permanent default images on GitHub Pages, place <strong>group-photo.jpg</strong> (or .png/.jpeg/.webp) and <strong>logo.png</strong> (or .jpg/.jpeg/.webp) in the same folder as <strong>index.html</strong>.
+            Your fixed <strong>logo.png</strong> is reused automatically in both Abhishek and Birthday templates. Keep <strong>group-photo.jpg</strong> and <strong>logo.png</strong> in the same folder as this HTML file on GitHub.
           </div>
         </div>
 
         <!-- TAB: TEXT -->
         <div class="tab-pane" id="tab-text">
-          <div class="field">
-            <label class="field-label" for="inBlessing">Top Banner Text</label>
-            <input type="text" id="inBlessing" />
-          </div>
-          <div class="field">
-            <label class="field-label" for="inTitle">Organization Title</label>
-            <input type="text" id="inTitle" />
-          </div>
-          <div class="grid-2" style="margin-bottom:11px;">
-            <div class="field" style="margin:0;">
-              <label class="field-label" for="inNumber">Milestone Number</label>
-              <input type="text" id="inNumber" />
+          <!-- ABHISHEK TEXT FIELDS -->
+          <div class="abhishek-only">
+            <div class="field">
+              <label class="field-label" for="inBlessing">Top Banner Text</label>
+              <input type="text" id="inBlessing" />
             </div>
-            <div class="field" style="margin:0;">
-              <label class="field-label" for="inSuffix">Suffix</label>
-              <input type="text" id="inSuffix" />
+            <div class="field">
+              <label class="field-label" for="inTitle">Organization Title</label>
+              <input type="text" id="inTitle" />
+            </div>
+            <div class="grid-2" style="margin-bottom:11px;">
+              <div class="field" style="margin:0;">
+                <label class="field-label" for="inNumber">Milestone Number</label>
+                <input type="text" id="inNumber" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label class="field-label" for="inSuffix">Suffix</label>
+                <input type="text" id="inSuffix" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="inRibbon">Subtitle Ribbon</label>
+              <input type="text" id="inRibbon" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="inVenueLabel">Venue Label</label>
+              <input type="text" id="inVenueLabel" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="inVenueAddress">Venue Address</label>
+              <input type="text" id="inVenueAddress" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="inDate">Date Pill</label>
+              <input type="text" id="inDate" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="inContact">Footer Contact Text</label>
+              <input type="text" id="inContact" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="inSocial">Social Handle</label>
+              <input type="text" id="inSocial" />
             </div>
           </div>
-          <div class="field">
-            <label class="field-label" for="inRibbon">Subtitle Ribbon</label>
-            <input type="text" id="inRibbon" />
-          </div>
-          <div class="field">
-            <label class="field-label" for="inVenueLabel">Venue Label</label>
-            <input type="text" id="inVenueLabel" />
-          </div>
-          <div class="field">
-            <label class="field-label" for="inVenueAddress">Venue Address</label>
-            <input type="text" id="inVenueAddress" />
-          </div>
-          <div class="field">
-            <label class="field-label" for="inDate">Date Pill</label>
-            <input type="text" id="inDate" />
-          </div>
-          <div class="field">
-            <label class="field-label" for="inContact">Footer Contact Text</label>
-            <input type="text" id="inContact" />
-          </div>
-          <div class="field">
-            <label class="field-label" for="inSocial">Social Handle</label>
-            <input type="text" id="inSocial" />
+
+          <!-- BIRTHDAY TEXT FIELDS -->
+          <div class="birthday-only">
+            <div class="field">
+              <label class="field-label" for="inBdayOrg">Top Header Title</label>
+              <input type="text" id="inBdayOrg" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="inBdayHeading">Wish Heading</label>
+              <input type="text" id="inBdayHeading" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="inBdayName">Birthday Person Name</label>
+              <input type="text" id="inBdayName" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="inBdayMessage">Birthday Message / Wish</label>
+              <textarea id="inBdayMessage" rows="3" placeholder="Write a warm birthday wish (supports English or Hindi)..."></textarea>
+            </div>
+            <div class="field">
+              <label class="field-label" for="inBdayTag">Bottom Tagline Pill (optional)</label>
+              <input type="text" id="inBdayTag" placeholder="e.g., Wishing You A Blessed Year" />
+            </div>
+            <div class="grid-2" style="margin-bottom:4px;">
+              <div class="field" style="margin:0;">
+                <label class="field-label" for="inBdayLeftRail">Left Rail Letters</label>
+                <input type="text" id="inBdayLeftRail" maxlength="8" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label class="field-label" for="inBdayRightRail">Right Rail Letters</label>
+                <input type="text" id="inBdayRightRail" maxlength="12" />
+              </div>
+            </div>
+            <div class="helper-note" style="margin-top:6px;">
+              Leave Message or Bottom Tagline empty if you want an extra-large photo frame like the original card.
+            </div>
           </div>
         </div>
       </section>
@@ -846,9 +1025,8 @@
       'use strict';
 
       /* =====================================================================
-1. FIXED DEFAULT IMAGES, CONSTANTS, FORMATS, THEMES & DEFAULTS
+      1. FIXED DEFAULT IMAGES, CONSTANTS, FORMATS, THEMES & DEFAULTS
       ===================================================================== */
-      // Same-folder paths work directly on GitHub Pages; raw GitHub URL is a backup for local preview.
       const FIXED_GROUP_PHOTO_CANDIDATES = [
         './group-photo.jpg',
         './group-photo.png',
@@ -866,12 +1044,15 @@
 
       const STORAGE_KEYS = {
         groupPhoto: 'djym_custom_group_photo_v1',
+        bdayPhoto: 'djym_custom_bday_photo_v1',
         logo: 'djym_custom_logo_v1',
         rememberUploads: 'djym_remember_uploads_v1'
       };
 
       const FONT_STACK = "'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', sans-serif";
       const SERIF_STACK = "'Tiro Devanagari Hindi', 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', serif";
+      const BDAY_DISPLAY_STACK = "'Fredoka', 'Montserrat', 'Noto Sans Devanagari', 'Inter', sans-serif";
+      const BDAY_BODY_STACK = "'Montserrat', 'Noto Sans Devanagari', 'Inter', sans-serif";
 
       const FORMATS = {
         post: { w: 1080, h: 1350, label: '4:5 Post' },
@@ -958,7 +1139,78 @@
         }
       };
 
-      const DEFAULTS = {
+      const BDAY_THEMES = {
+        royalNavy: {
+          bgTop: '#0E2D73', bgMid: '#071B4B', bgBot: '#030E2A',
+          headerText: '#FFFFFF', headerSheen: '#FFE27A',
+          cardBg: '#FFFFFF', cardBorder: '#F2C14E',
+          photoBg: '#EBF2FF',
+          badgeBg: '#FFFFFF', badgeText: '#071B4B', badgeRim: '#F2C14E',
+          railText: '#FFFFFF', railGlow: '#FFD95A',
+          wishTitle: '#071B4B', wishTitleAccent: '#1E56C5',
+          wishName: '#041236',
+          wishMsg: '#33415C',
+          tagBg: '#071B4B', tagText: '#FFE27A', tagBorder: '#F2C14E',
+          rayColor: 'rgba(130, 180, 255, 0.08)',
+          bokeh: ['rgba(242, 193, 78, 0.22)', 'rgba(96, 165, 250, 0.20)', 'rgba(255, 255, 255, 0.14)'],
+          confetti: ['#F2C14E', '#38BDF8', '#FB7185', '#FFFFFF', '#A78BFA', '#34D399'],
+          balloons: ['#F2C14E', '#3B82F6', '#FB7185', '#34D399'],
+          sparkle: '#FFE899'
+        },
+        midnightGold: {
+          bgTop: '#242038', bgMid: '#131222', bgBot: '#090912',
+          headerText: '#FCE29B', headerSheen: '#FFFFFF',
+          cardBg: '#FFFCF5', cardBorder: '#D4A534',
+          photoBg: '#F4EDE0',
+          badgeBg: '#FFFDF7', badgeText: '#231906', badgeRim: '#E5B54D',
+          railText: '#F7D977', railGlow: '#FFFFFF',
+          wishTitle: '#8F650E', wishTitleAccent: '#C9971F',
+          wishName: '#1D170E',
+          wishMsg: '#4F4433',
+          tagBg: '#1B1729', tagText: '#FCE29B', tagBorder: '#D4A534',
+          rayColor: 'rgba(245, 208, 106, 0.08)',
+          bokeh: ['rgba(245, 208, 106, 0.22)', 'rgba(255, 240, 190, 0.14)', 'rgba(212, 165, 52, 0.18)'],
+          confetti: ['#F5D06A', '#D4A534', '#FFFFFF', '#FDE68A', '#F9A8D4'],
+          balloons: ['#D4A534', '#F5D06A', '#E8E3D5', '#B88412'],
+          sparkle: '#FFF2B8'
+        },
+        festiveCrimson: {
+          bgTop: '#8A1228', bgMid: '#58091A', bgBot: '#30040E',
+          headerText: '#FFF8E3', headerSheen: '#FFD55A',
+          cardBg: '#FFFDF9', cardBorder: '#E5B54D',
+          photoBg: '#FCEFF1',
+          badgeBg: '#FFFFFF', badgeText: '#6B0C1E', badgeRim: '#F2C14E',
+          railText: '#FFF6D6', railGlow: '#FFCA3A',
+          wishTitle: '#7A0E22', wishTitleAccent: '#C92A47',
+          wishName: '#3D0712',
+          wishMsg: '#57363C',
+          tagBg: '#7A0E22', tagText: '#FFF3C4', tagBorder: '#E5B54D',
+          rayColor: 'rgba(255, 208, 120, 0.09)',
+          bokeh: ['rgba(245, 199, 84, 0.20)', 'rgba(255, 140, 160, 0.18)', 'rgba(255, 255, 255, 0.14)'],
+          confetti: ['#FFD55A', '#FF758F', '#FFFFFF', '#FDBA74', '#E5B54D'],
+          balloons: ['#FFD55A', '#FB7185', '#FFF3C4', '#F97316'],
+          sparkle: '#FFE599'
+        },
+        skyParty: {
+          bgTop: '#1675B5', bgMid: '#0D4E87', bgBot: '#072C54',
+          headerText: '#FFFFFF', headerSheen: '#FFE27A',
+          cardBg: '#FFFFFF', cardBorder: '#38BDF8',
+          photoBg: '#EBF8FF',
+          badgeBg: '#FFFFFF', badgeText: '#0B467A', badgeRim: '#FACC15',
+          railText: '#FFFFFF', railGlow: '#FDE047',
+          wishTitle: '#0B467A', wishTitleAccent: '#0284C7',
+          wishName: '#072A4B',
+          wishMsg: '#334E68',
+          tagBg: '#0B467A', tagText: '#FEF08A', tagBorder: '#38BDF8',
+          rayColor: 'rgba(186, 230, 253, 0.11)',
+          bokeh: ['rgba(253, 224, 71, 0.20)', 'rgba(125, 211, 252, 0.22)', 'rgba(255, 255, 255, 0.16)'],
+          confetti: ['#FDE047', '#FB7185', '#34D399', '#FFFFFF', '#38BDF8', '#C084FC'],
+          balloons: ['#FDE047', '#FB7185', '#34D399', '#38BDF8'],
+          sparkle: '#FEF9C3'
+        }
+      };
+
+      const ABHISHEK_DEFAULTS = {
         format: 'post',
         theme: 'kesariya',
         duration: 5,
@@ -982,14 +1234,33 @@
         pngSettled: true
       };
 
-      const state = Object.assign({}, DEFAULTS, {
+      const BDAY_DEFAULTS = {
+        bdayTheme: 'royalNavy',
+        bdayParticleMode: 'party',
+        bdayBreathe: true,
+        bdayBalloons: true,
+        bdayOrg: 'DHARM JAGRITI YUVA MANDAL',
+        bdayHeading: 'HAPPY BIRTHDAY',
+        bdayName: 'SAHARSH',
+        bdayMessage: 'Wishing you joy, good health, success, and endless blessings from Dharm Jagriti Yuva Mandal!',
+        bdayTag: 'Have A Wonderful Year Ahead',
+        bdayLeftRail: 'DJYM',
+        bdayRightRail: 'ROCKSTAR',
+        bdayZoom: 1,
+        bdayPanX: 0,
+        bdayPanY: 0
+      };
+
+      const state = Object.assign({ template: 'abhishek' }, ABHISHEK_DEFAULTS, BDAY_DEFAULTS, {
         playing: true,
         t: 0,
         lastTs: 0,
         groupImg: null,
+        bdayImg: null,
         logoImg: null,
         rememberUploads: true,
         groupPhotoSource: 'loading',
+        bdayPhotoSource: 'none',
         logoSource: 'loading',
         exporting: false,
         cancelExport: false,
@@ -998,7 +1269,7 @@
       });
 
       /* =====================================================================
-2. DETERMINISTIC PRNG & EASING HELPERS (ZERO Math.random() in render)
+      2. DETERMINISTIC PRNG & EASING HELPERS (ZERO Math.random() in render)
       ===================================================================== */
       function mulberry32(seed) {
         return function () {
@@ -1031,6 +1302,58 @@
         alpha: 0.25 + rng() * 0.45
       }));
 
+      // Dedicated seeded arrays for Birthday celebrations
+      const bRng = mulberry32(9912345);
+      const BDAY_BOKEH = Array.from({ length: 18 }, () => ({
+        x: bRng(),
+        y: bRng(),
+        r: 22 + bRng() * 52,
+        speedX: (bRng() - 0.5) * 0.025,
+        speedY: -0.02 - bRng() * 0.03,
+        phase: bRng() * Math.PI * 2,
+        colorIdx: Math.floor(bRng() * 3)
+      }));
+
+      const BDAY_CONFETTI = Array.from({ length: 42 }, (_, idx) => {
+        // Place most confetti along the left, right, top & bottom margins so faces remain clear
+        const side = idx % 4;
+        const x = side === 0 ? bRng() * 0.16 :
+                  side === 1 ? 0.84 + bRng() * 0.16 :
+                  bRng();
+        const y = side >= 2 ? (bRng() < 0.5 ? bRng() * 0.12 : 0.88 + bRng() * 0.12) : bRng();
+        return {
+          x,
+          y,
+          w: 8 + bRng() * 11,
+          h: 5 + bRng() * 7,
+          speedY: 0.12 + bRng() * 0.18,
+          swayAmp: 12 + bRng() * 20,
+          swayFreq: 1.0 + bRng() * 1.4,
+          rotSpeed: (bRng() - 0.5) * 4.5,
+          flipSpeed: 2.0 + bRng() * 3.2,
+          phase: bRng() * Math.PI * 2,
+          colorIdx: Math.floor(bRng() * 6),
+          shape: idx % 3 === 0 ? 'circle' : 'rect'
+        };
+      });
+
+      const BDAY_SPARKLES = Array.from({ length: 24 }, (_, idx) => ({
+        x: idx % 2 === 0 ? 0.03 + bRng() * 0.15 : 0.82 + bRng() * 0.15,
+        y: 0.06 + bRng() * 0.88,
+        size: 7 + bRng() * 13,
+        phase: bRng() * Math.PI * 2,
+        freq: 1.6 + bRng() * 2.0
+      }));
+
+      const BDAY_BALLOONS = [
+        { x: 0.055, base: 0.25, r: 30, speed: 0.12, phase: 0.4, c: 0 },
+        { x: 0.105, base: 0.72, r: 24, speed: 0.15, phase: 2.1, c: 2 },
+        { x: 0.945, base: 0.36, r: 28, speed: 0.13, phase: 1.3, c: 1 },
+        { x: 0.895, base: 0.82, r: 25, speed: 0.16, phase: 3.4, c: 3 },
+        { x: 0.065, base: 0.98, r: 26, speed: 0.14, phase: 4.5, c: 3 },
+        { x: 0.935, base: 0.12, r: 24, speed: 0.11, phase: 5.2, c: 2 }
+      ];
+
       function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
       function seg(p, a, b) { return clamp01((p - a) / (b - a)); }
       function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
@@ -1048,7 +1371,7 @@
 
       function fitFontSize(ctx, text, maxW, startSize, weight, family) {
         let size = startSize;
-        while (size > 16) {
+        while (size > 14) {
           ctx.font = `${weight} ${size}px ${family}`;
           if (ctx.measureText(text).width <= maxW) return size;
           size -= 2;
@@ -1056,8 +1379,32 @@
         return size;
       }
 
+      function wrapTextLines(ctx, text, maxW, maxLines) {
+        const clean = String(text || '').trim();
+        if (!clean) return [];
+        const paragraphs = clean.split(/\n+/);
+        const lines = [];
+        for (const para of paragraphs) {
+          const words = para.trim().split(/\s+/);
+          let current = '';
+          for (const word of words) {
+            const test = current ? `${current} ${word}` : word;
+            if (ctx.measureText(test).width <= maxW || !current) {
+              current = test;
+            } else {
+              lines.push(current);
+              current = word;
+              if (lines.length >= maxLines) break;
+            }
+          }
+          if (current && lines.length < maxLines) lines.push(current);
+          if (lines.length >= maxLines) break;
+        }
+        return lines;
+      }
+
       /* =====================================================================
-3. PURE DETERMINISTIC CANVAS RENDERER
+      3A. ABHISHEK POSTER RENDERER (PRESERVED EXACTLY AS BEFORE)
       ===================================================================== */
       function drawCornerBracket(ctx, x, y, size, sx, sy, color) {
         ctx.save();
@@ -1118,7 +1465,6 @@
         ctx.translate(cx, cy);
         ctx.globalAlpha = reveal;
 
-        // Soft ambient radial aura
         const aura = ctx.createRadialGradient(0, 0, radius * 0.1, 0, 0, radius * 1.45);
         aura.addColorStop(0, 'rgba(255, 255, 255, 0.30)');
         aura.addColorStop(0.5, 'rgba(229, 181, 77, 0.12)');
@@ -1128,7 +1474,6 @@
         ctx.arc(0, 0, radius * 1.45, 0, Math.PI * 2);
         ctx.fill();
 
-        // 16-Petal Breathing Lotus
         const lotusScale = (0.94 + Math.sin(t * 1.6) * 0.05) * (0.75 + 0.25 * reveal);
         ctx.save();
         ctx.scale(lotusScale, lotusScale);
@@ -1145,7 +1490,6 @@
         }
         ctx.restore();
 
-        // 24-Spoke Rotating Dharmachakra
         ctx.save();
         ctx.rotate(t * 0.16);
         ctx.strokeStyle = theme.chakra;
@@ -1183,7 +1527,6 @@
         ctx.save();
         ctx.translate(cx, cy);
         ctx.scale(scale, scale);
-        // Crescent
         ctx.strokeStyle = color;
         ctx.lineWidth = 4.2;
         ctx.lineCap = 'round';
@@ -1191,12 +1534,10 @@
         ctx.moveTo(-42, 12);
         ctx.quadraticCurveTo(0, -14, 42, 12);
         ctx.stroke();
-        // Radiant Siddha Point
         ctx.fillStyle = color;
         ctx.beginPath();
         ctx.arc(0, -12, 5.2, 0, Math.PI * 2);
         ctx.fill();
-        // Triratna (3 subtle dots)
         ctx.beginPath();
         ctx.arc(-14, 14, 2.8, 0, Math.PI * 2);
         ctx.arc(0, 10, 2.8, 0, Math.PI * 2);
@@ -1214,7 +1555,7 @@
         });
       }
 
-      function drawDJYMLogo(ctx, cx, cy, r, customImg) {
+      function drawDJYMLogo(ctx, cx, cy, r, customImg, rimColor) {
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -1231,21 +1572,20 @@
           else dh = dw / aspect;
           ctx.drawImage(customImg, cx - dw / 2, cy - dh / 2, dw, dh);
           ctx.restore();
-          ctx.strokeStyle = '#E5B54D';
+          ctx.strokeStyle = rimColor || '#E5B54D';
           ctx.lineWidth = 4;
           ctx.stroke();
           ctx.restore();
           return;
         }
 
-        // Vector DJYM Seal
         const grad = ctx.createRadialGradient(cx, cy - r * 0.25, r * 0.1, cx, cy, r);
         grad.addColorStop(0, '#F37A1F');
         grad.addColorStop(1, '#B71C1C');
         ctx.fillStyle = grad;
         ctx.fill();
 
-        ctx.strokeStyle = '#F5D06A';
+        ctx.strokeStyle = rimColor || '#F5D06A';
         ctx.lineWidth = 5;
         ctx.stroke();
 
@@ -1272,7 +1612,6 @@
 
       function drawSocialIcons(ctx, x, cy, size) {
         const gap = 8;
-        // 1. X
         ctx.save();
         ctx.translate(x, cy - size / 2);
         ctx.fillStyle = '#111111';
@@ -1288,7 +1627,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // 2. YouTube
         const x2 = x + size + gap;
         ctx.save();
         ctx.translate(x2, cy - size / 2);
@@ -1304,7 +1642,6 @@
         ctx.fill();
         ctx.restore();
 
-        // 3. Instagram
         const x3 = x2 + size + gap;
         ctx.save();
         ctx.translate(x3, cy - size / 2);
@@ -1326,7 +1663,6 @@
         ctx.fill();
         ctx.restore();
 
-        // 4. Facebook
         const x4 = x3 + size + gap;
         ctx.save();
         ctx.translate(x4, cy - size / 2);
@@ -1380,11 +1716,7 @@
         }
       }
 
-      /**
-       * Pure Deterministic Master Poster Render Function
-       * Core layout starts fully visible at t = 0 so thumbnails and frame 0 are never blank.
-       */
-      function renderPoster(ctx, w, h, t, duration) {
+      function renderAbhishekPoster(ctx, w, h, t, duration) {
         const theme = THEMES[state.theme] || THEMES.kesariya;
         const p = duration > 0 ? clamp01(t / duration) : 1;
         const isStory = state.format === 'story';
@@ -1393,7 +1725,6 @@
         ctx.save();
         ctx.clearRect(0, 0, w, h);
 
-        // 1. Background Radial Gradient (opaque from frame 0)
         const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.34, w * 0.05, w * 0.5, h * 0.45, Math.max(w, h) * 0.82);
         bgGrad.addColorStop(0, theme.bg1);
         bgGrad.addColorStop(0.58, theme.bg2);
@@ -1401,13 +1732,11 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, w, h);
 
-        // Subtle counter-rotating corner mandalas (visible from frame 0)
         drawMandala(ctx, 90, 95, isSquare ? 150 : 185, t * 0.08, theme.mandala);
         drawMandala(ctx, w - 90, 95, isSquare ? 150 : 185, -t * 0.08, theme.mandala);
         drawMandala(ctx, 80, h - 180, isSquare ? 120 : 165, -t * 0.07, theme.mandala);
         drawMandala(ctx, w - 80, h - 180, isSquare ? 120 : 165, t * 0.07, theme.mandala);
 
-        // 2. Ornamental Double Border (strictly outside safe content padding)
         const bOuter = 20;
         const bInner = 34;
         ctx.save();
@@ -1421,14 +1750,12 @@
         roundRectPath(ctx, bInner, bInner, w - bInner * 2, h - bInner * 2, 16);
         ctx.stroke();
 
-        // Corner brackets inside border
         drawCornerBracket(ctx, bInner + 8, bInner + 8, 52, 1, 1, theme.gold);
         drawCornerBracket(ctx, w - bInner - 8, bInner + 8, 52, -1, 1, theme.gold);
         drawCornerBracket(ctx, bInner + 8, h - bInner - 8, 52, 1, -1, theme.gold);
         drawCornerBracket(ctx, w - bInner - 8, h - bInner - 8, 52, -1, -1, theme.gold);
         ctx.restore();
 
-        // Animated Border Gleam Sweep
         ctx.save();
         roundRectPath(ctx, bOuter, bOuter, w - bOuter * 2, h - bOuter * 2, 22);
         ctx.clip();
@@ -1443,13 +1770,11 @@
         ctx.stroke();
         ctx.restore();
 
-        // Layout Metrics (generous safe inset >= 60px from canvas edge)
         const safeX = 64;
         const innerW = w - safeX * 2;
         const bannerY = isSquare ? 52 : isStory ? 68 : 58;
         const bannerH = isSquare ? 58 : isStory ? 84 : 70;
 
-        // 3. Top Crimson Banner + Panchranga Strip (visible from frame 0)
         ctx.save();
         const bGrad = ctx.createLinearGradient(safeX, bannerY, safeX + innerW, bannerY);
         bGrad.addColorStop(0, theme.banner2);
@@ -1469,7 +1794,6 @@
         drawPanchrangaStrip(ctx, safeX + 6, bannerY + bannerH + 6, innerW - 12, 7);
         ctx.restore();
 
-        // 4. Dedicated Safe Header: Siddhashila Crest + Invocation (NEVER touches border!)
         let curY = bannerY + bannerH + (isSquare ? 34 : isStory ? 56 : 44);
 
         ctx.save();
@@ -1498,7 +1822,6 @@
         }
         ctx.restore();
 
-        // 5. Symmetrical DJYM Circular Logos + Organization Title (visible from frame 0)
         const logoR = isSquare ? 42 : isStory ? 60 : 52;
         const orgCY = curY + logoR;
         ctx.save();
@@ -1514,12 +1837,10 @@
         ctx.fillText(state.title, w / 2, orgCY + 2);
         ctx.restore();
 
-        // 6. Hero Milestone Zone (Dharmachakra + Lotus + Ripple + 565 वाँ)
         const heroCY = isSquare ? orgCY + 132 : isStory ? orgCY + 245 : orgCY + 185;
         const wheelR = isSquare ? 115 : isStory ? 205 : 168;
         drawDharmachakraAndLotus(ctx, w / 2, heroCY, wheelR, t, theme, 1);
 
-        // Expanding Golden Aura Ring Ripple
         const ripP = seg(p, 0.16, 0.56);
         if (ripP > 0 && ripP < 1) {
           ctx.save();
@@ -1532,7 +1853,6 @@
           ctx.restore();
         }
 
-        // Hero Count-Up Logic (optional; defaults off so thumbnail shows 565)
         let displayNum = state.number;
         const parsedNum = parseInt(state.number, 10);
         if (state.countUp && !isNaN(parsedNum) && parsedNum > 45) {
@@ -1547,7 +1867,6 @@
         ctx.translate(w / 2, heroCY + (isSquare ? 10 : 14));
         ctx.scale(heroPulse, heroPulse);
 
-        // Metallic Gradient + Moving Sheen Sweep across Hero Number
         const sheenPos = -0.6 + ((p * 2.2) % 2.4);
         const hGrad = ctx.createLinearGradient(-320, 0, 320, 0);
         hGrad.addColorStop(0, theme.primary);
@@ -1563,16 +1882,12 @@
         ctx.shadowBlur = 10;
         ctx.shadowOffsetY = 5;
         ctx.fillStyle = hGrad;
-        // Drawn intact horizontally so Devanagari chandrabindu (ँ) renders flawlessly!
         ctx.fillText(heroText, 0, 0);
         ctx.restore();
 
-        // 7. Maroon Subtitle Ribbon + Venue + Date Pill (visible from frame 0)
         let infoY = heroCY + (isSquare ? 88 : isStory ? 176 : 134);
 
         ctx.save();
-
-        // Ribbon Banner (Clean pointed geometric shape, zero Kalash)
         const ribSize = fitFontSize(ctx, state.ribbon, innerW - 120, isStory ? 44 : isSquare ? 30 : 38, '800', FONT_STACK);
         ctx.font = `800 ${ribSize}px ${FONT_STACK}`;
         const ribW = Math.min(innerW - 20, Math.max(520, ctx.measureText(state.ribbon).width + 110));
@@ -1604,7 +1919,6 @@
         ctx.fillText(state.ribbon, w / 2, infoY + ribH / 2 + 2);
         infoY += ribH + (isSquare ? 18 : isStory ? 66 : 46);
 
-        // Venue Label & Address
         ctx.fillStyle = theme.primary;
         ctx.font = `800 ${isStory ? 38 : isSquare ? 26 : 33}px ${FONT_STACK}`;
         ctx.fillText(state.venueLabel, w / 2, infoY);
@@ -1616,7 +1930,6 @@
         ctx.fillText(state.venueAddress, w / 2, infoY);
         infoY += isStory ? 52 : isSquare ? 32 : 42;
 
-        // Date Pill
         const dateSize = isStory ? 34 : isSquare ? 23 : 29;
         ctx.font = `700 ${dateSize}px ${FONT_STACK}`;
         const dateW = ctx.measureText(state.date).width + 64;
@@ -1632,11 +1945,9 @@
         ctx.fillText(state.date, w / 2, infoY + 8);
         ctx.restore();
 
-        // 8. Footer Bar + Panchranga Strip
         const footH = isSquare ? 78 : isStory ? 124 : 92;
         const footY = h - footH - bInner;
 
-        // 9. Arched Group Photo Zone (between Date Pill & Footer, visible from frame 0)
         const archTop = infoY + (isSquare ? 34 : isStory ? 62 : 44);
         const archBot = footY - 12;
         const archH = Math.max(90, archBot - archTop);
@@ -1701,7 +2012,6 @@
           );
         }
 
-        // Clean gold top arch trim
         ctx.strokeStyle = theme.gold;
         ctx.lineWidth = 3.5;
         ctx.beginPath();
@@ -1710,7 +2020,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Bottom Footer Draw
         ctx.save();
         drawPanchrangaStrip(ctx, safeX - 24, footY - 8, innerW + 48, 8);
         ctx.fillStyle = theme.footerBg;
@@ -1760,14 +2069,556 @@
         }
         ctx.restore();
 
-        // 10. Deterministic Particles Layer (on top of bg, lightly floating)
         drawParticles(ctx, w, h, t, duration, theme, state.particleMode);
 
         ctx.restore();
       }
 
       /* =====================================================================
-4. EMBEDDED PURE-JS GIF89a ENCODER (Median-Cut + 5-5-5 LUT + 12-bit LZW)
+      3B. BIRTHDAY WISH TEMPLATE RENDERER (HIGH-ENERGY CELEBRATION VIBE)
+      ===================================================================== */
+      function drawStar4(ctx, cx, cy, outerR, innerR, rot, color) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const ang = (i * Math.PI) / 4;
+          const x = Math.cos(ang) * r;
+          const y = Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawScallopedBadge(ctx, cx, cy, radius, char, rot, theme) {
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Subtle elevation shadow
+        ctx.save();
+        ctx.translate(0, 4);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Rotating scalloped outer disc
+        ctx.save();
+        ctx.rotate(rot);
+        const spikes = 22;
+        ctx.beginPath();
+        for (let i = 0; i < spikes * 2; i++) {
+          const ang = (i * Math.PI) / spikes;
+          const rad = i % 2 === 0 ? radius : radius * 0.90;
+          const x = Math.cos(ang) * rad;
+          const y = Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = theme.badgeBg;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = theme.badgeRim;
+        ctx.stroke();
+        ctx.restore();
+
+        // Crisp inner circle outline
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.78, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Bold display letter
+        ctx.fillStyle = theme.badgeText;
+        ctx.font = `900 ${Math.round(radius * 1.12)}px ${BDAY_DISPLAY_STACK}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(char, 0, 3);
+        ctx.restore();
+      }
+
+      function drawVectorBalloon(ctx, x, y, r, color, t, phase) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(Math.sin(t * 1.4 + phase) * 0.08);
+
+        // Wavy string
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, r * 1.15);
+        ctx.quadraticCurveTo(Math.sin(t * 2 + phase) * 10, r * 1.65, 0, r * 2.25);
+        ctx.stroke();
+
+        // Knot
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(-5, r * 1.14);
+        ctx.lineTo(5, r * 1.14);
+        ctx.lineTo(0, r * 1.02);
+        ctx.closePath();
+        ctx.fill();
+
+        // Oval body
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 0.86, r * 1.06, 0, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+
+        // Glossy specular crescent
+        ctx.globalAlpha = 0.42;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.28, -r * 0.34, r * 0.16, r * 0.34, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function renderBirthdayPoster(ctx, w, h, t, duration) {
+        const theme = BDAY_THEMES[state.bdayTheme] || BDAY_THEMES.royalNavy;
+        const p = duration > 0 ? clamp01(t / duration) : 1;
+        const phaseLoop = p * Math.PI * 2;
+        const isStory = state.format === 'story';
+        const isSquare = state.format === 'square';
+        const mode = state.bdayParticleMode;
+
+        ctx.save();
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. Rich Radial Celebratory Backdrop (100% opaque at frame 0)
+        const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.42, w * 0.08, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+        bgGrad.addColorStop(0, theme.bgTop);
+        bgGrad.addColorStop(0.55, theme.bgMid);
+        bgGrad.addColorStop(1, theme.bgBot);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. Rotating Spotlight Sunburst Rays
+        ctx.save();
+        ctx.translate(w * 0.5, h * 0.48);
+        ctx.rotate(phaseLoop * 0.15);
+        const rayCount = 18;
+        const rayLen = Math.max(w, h) * 0.9;
+        ctx.fillStyle = theme.rayColor;
+        for (let i = 0; i < rayCount; i++) {
+          const a0 = (i * Math.PI * 2) / rayCount;
+          const a1 = a0 + Math.PI / (rayCount * 1.15);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a0) * rayLen, Math.sin(a0) * rayLen);
+          ctx.lineTo(Math.cos(a1) * rayLen, Math.sin(a1) * rayLen);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 3. Soft Drifting Bokeh Orbs
+        if (mode !== 'minimal') {
+          for (const b of BDAY_BOKEH) {
+            const bx = ((b.x + t * b.speedX + 2) % 1.16 - 0.08) * w;
+            const by = ((b.y + t * b.speedY + 2) % 1.16 - 0.08) * h;
+            const pulse = 0.85 + 0.15 * Math.sin(phaseLoop + b.phase);
+            ctx.fillStyle = theme.bokeh[b.colorIdx % theme.bokeh.length];
+            ctx.beginPath();
+            ctx.arc(bx, by, b.r * pulse, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 4. Optional Floating Side Balloons (behind rails/card margins so text stays 100% legible)
+        if (state.bdayBalloons && mode === 'party') {
+          for (const bl of BDAY_BALLOONS) {
+            const by = (1.14 - ((bl.base + t * bl.speed) % 1.28)) * h;
+            const bx = bl.x * w + Math.sin(phaseLoop + bl.phase) * 10;
+            drawVectorBalloon(ctx, bx, by, bl.r, theme.balloons[bl.c % theme.balloons.length], t, bl.phase);
+          }
+        }
+
+        // 5. Layout Grid (Echoing DJYM Reference: Top Strip + Left DJYM Rail + Right ROCKSTAR Rail + Center White Card)
+        const headH = isSquare ? 92 : isStory ? 136 : 108;
+        const leftW = isSquare ? 148 : isStory ? 168 : 158;
+        const rightW = isSquare ? 114 : isStory ? 130 : 122;
+        const botPad = isSquare ? 24 : isStory ? 44 : 28;
+        const bodyTop = headH + (isSquare ? 14 : isStory ? 24 : 18);
+        const bodyBot = h - botPad;
+        const bodyH = bodyBot - bodyTop;
+
+        const cardX = leftW + 10;
+        const cardY = bodyTop;
+        const cardW = w - leftW - rightW - 20;
+        const cardH = bodyH;
+
+        // 6. Top Bold Header Title with Animated Shimmer Sweep
+        const orgText = (state.bdayOrg || 'DHARM JAGRITI YUVA MANDAL').trim();
+        ctx.save();
+        const orgSize = fitFontSize(ctx, orgText, w - 56, isStory ? 66 : isSquare ? 52 : 58, '900', BDAY_DISPLAY_STACK);
+        ctx.font = `900 ${orgSize}px ${BDAY_DISPLAY_STACK}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const hs = -0.4 + ((p * 1.8) % 1.8);
+        const hGrad = ctx.createLinearGradient(0, 0, w, 0);
+        hGrad.addColorStop(0, theme.headerText);
+        hGrad.addColorStop(clamp01(hs - 0.10), theme.headerText);
+        hGrad.addColorStop(clamp01(hs), theme.headerSheen);
+        hGrad.addColorStop(clamp01(hs + 0.10), theme.headerText);
+        hGrad.addColorStop(1, theme.headerText);
+
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 3;
+        ctx.fillStyle = hGrad;
+        ctx.fillText(orgText, w / 2, headH / 2 + 4);
+        ctx.restore();
+
+        // Thin animated gold accent line under header
+        const lineGrad = ctx.createLinearGradient(0, 0, w, 0);
+        lineGrad.addColorStop(0, 'rgba(242, 193, 78, 0.0)');
+        lineGrad.addColorStop(clamp01(p), theme.cardBorder);
+        lineGrad.addColorStop(1, 'rgba(242, 193, 78, 0.0)');
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.fillRect(28, headH - 2, w - 56, 3);
+        ctx.fillStyle = lineGrad;
+        ctx.fillRect(28, headH - 2, w - 56, 3);
+
+        // 7. Center White Celebration Card
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+        ctx.shadowBlur = 32;
+        ctx.shadowOffsetY = 12;
+        ctx.fillStyle = theme.cardBg;
+        roundRectPath(ctx, cardX, cardY, cardW, cardH, 24);
+        ctx.fill();
+        ctx.restore();
+
+        // Subtle card outer accent border
+        ctx.save();
+        ctx.strokeStyle = theme.cardBorder;
+        ctx.lineWidth = 4;
+        roundRectPath(ctx, cardX, cardY, cardW, cardH, 24);
+        ctx.stroke();
+        ctx.restore();
+
+        // Calculate inner card layout (photo + heading + name + message + tag)
+        const pad = isSquare ? 20 : isStory ? 26 : 24;
+        const innerW = cardW - pad * 2;
+        const headingStr = (state.bdayHeading || '').trim();
+        const nameStr = (state.bdayName || '').trim();
+        const msgStr = (state.bdayMessage || '').trim();
+        const tagStr = (state.bdayTag || '').trim();
+
+        const headingH = headingStr ? (isSquare ? 52 : isStory ? 72 : 62) : 0;
+        const nameH = nameStr ? (isSquare ? 68 : isStory ? 96 : 82) : 0;
+
+        let msgFontSize = isSquare ? 20 : isStory ? 26 : 22;
+        ctx.font = `600 ${msgFontSize}px ${BDAY_BODY_STACK}`;
+        let msgLines = wrapTextLines(ctx, msgStr, innerW - 24, 3);
+        if (msgLines.length >= 3) {
+          msgFontSize = isSquare ? 18 : isStory ? 23 : 20;
+          ctx.font = `600 ${msgFontSize}px ${BDAY_BODY_STACK}`;
+          msgLines = wrapTextLines(ctx, msgStr, innerW - 20, 3);
+        }
+        const msgLineH = Math.round(msgFontSize * 1.38);
+        const msgBlockH = msgLines.length ? msgLines.length * msgLineH + 12 : 0;
+        const tagH = tagStr ? (isSquare ? 42 : isStory ? 52 : 46) : 0;
+        const textZoneH = headingH + nameH + msgBlockH + tagH + 22;
+
+        const photoX = cardX + pad;
+        const photoY = cardY + pad;
+        const photoW = innerW;
+        const photoH = Math.max(Math.round(cardH * 0.50), cardH - pad - textZoneH - 12);
+
+        // 8. Photo Frame with Ken Burns Breathing Zoom + Diagonal Gloss Sweep
+        ctx.save();
+        roundRectPath(ctx, photoX, photoY, photoW, photoH, 16);
+        ctx.clip();
+
+        ctx.fillStyle = theme.photoBg;
+        ctx.fillRect(photoX, photoY, photoW, photoH);
+
+        if (state.bdayImg) {
+          const img = state.bdayImg;
+          const iw = img.naturalWidth || img.width || 1;
+          const ih = img.naturalHeight || img.height || 1;
+          const imgRatio = iw / ih;
+          const boxRatio = photoW / photoH;
+          const breathe = state.bdayBreathe ? (1 + 0.045 * (0.5 - 0.5 * Math.cos(phaseLoop))) : 1;
+          const zoom = state.bdayZoom * breathe;
+
+          let dw = photoW, dh = photoH;
+          if (imgRatio > boxRatio) {
+            dh = photoH * zoom;
+            dw = dh * imgRatio;
+          } else {
+            dw = photoW * zoom;
+            dh = dw / imgRatio;
+          }
+          const ox = (state.bdayPanX / 100) * photoW;
+          const oy = (state.bdayPanY / 100) * photoH;
+          ctx.drawImage(img, photoX + photoW / 2 - dw / 2 + ox, photoY + photoH / 2 - dh / 2 + oy, dw, dh);
+        } else {
+          // Clean celebratory placeholder inside white card
+          const pGrad = ctx.createRadialGradient(
+            photoX + photoW / 2, photoY + photoH / 2, 20,
+            photoX + photoW / 2, photoY + photoH / 2, Math.max(photoW, photoH) * 0.65
+          );
+          pGrad.addColorStop(0, '#FFFFFF');
+          pGrad.addColorStop(1, theme.photoBg);
+          ctx.fillStyle = pGrad;
+          ctx.fillRect(photoX, photoY, photoW, photoH);
+
+          ctx.strokeStyle = theme.cardBorder;
+          ctx.lineWidth = 3;
+          ctx.setLineDash([12, 8]);
+          roundRectPath(ctx, photoX + 18, photoY + 18, photoW - 36, photoH - 36, 12);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          drawStar4(ctx, photoX + photoW / 2, photoY + photoH * 0.41, 34, 12, phaseLoop * 0.25, theme.cardBorder);
+          ctx.fillStyle = theme.wishTitle;
+          ctx.font = `700 ${isSquare ? 24 : 28}px ${BDAY_BODY_STACK}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Upload Birthday Photo', photoX + photoW / 2, photoY + photoH * 0.56);
+          ctx.fillStyle = theme.wishMsg;
+          ctx.font = `600 ${isSquare ? 17 : 19}px ${BDAY_BODY_STACK}`;
+          ctx.fillText('Photos tab -> Upload Photo', photoX + photoW / 2, photoY + photoH * 0.63);
+        }
+
+        // Moving diagonal glossy sheen sweep across the photo window
+        const glossP = seg(p, 0.08, 0.58);
+        if (glossP > 0 && glossP < 1) {
+          const gx = photoX - photoW * 0.6 + glossP * (photoW * 2.2);
+          const gGrad = ctx.createLinearGradient(gx - 90, photoY, gx + 90, photoY + photoH);
+          gGrad.addColorStop(0, 'rgba(255,255,255,0)');
+          gGrad.addColorStop(0.5, 'rgba(255,255,255,0.26)');
+          gGrad.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = gGrad;
+          ctx.fillRect(photoX, photoY, photoW, photoH);
+        }
+        ctx.restore();
+
+        // Crisp inner golden frame around photo
+        ctx.save();
+        ctx.strokeStyle = theme.cardBorder;
+        ctx.lineWidth = 3.2;
+        roundRectPath(ctx, photoX, photoY, photoW, photoH, 16);
+        ctx.stroke();
+        ctx.restore();
+
+        // 9. Birthday Heading, Name, Message & Optional Tagline
+        const textAreaTop = photoY + photoH + 10;
+        const textAreaBot = cardY + cardH - 14;
+        const totalContentH = headingH + nameH + msgBlockH + tagH;
+        let ty = textAreaTop + Math.max(0, (textAreaBot - textAreaTop - totalContentH) / 2);
+
+        if (headingStr) {
+          const hdSize = fitFontSize(ctx, headingStr, innerW - 12, isStory ? 62 : isSquare ? 44 : 52, '900', BDAY_DISPLAY_STACK);
+          ctx.save();
+          const ws = -0.3 + ((p * 1.6) % 1.6);
+          const hdGrad = ctx.createLinearGradient(cardX, 0, cardX + cardW, 0);
+          hdGrad.addColorStop(0, theme.wishTitle);
+          hdGrad.addColorStop(clamp01(ws - 0.14), theme.wishTitle);
+          hdGrad.addColorStop(clamp01(ws), theme.wishTitleAccent);
+          hdGrad.addColorStop(clamp01(ws + 0.14), theme.wishTitle);
+          hdGrad.addColorStop(1, theme.wishTitle);
+
+          ctx.font = `900 ${hdSize}px ${BDAY_DISPLAY_STACK}`;
+          ctx.fillStyle = hdGrad;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(headingStr, cardX + cardW / 2, ty + headingH / 2);
+          ctx.restore();
+          ty += headingH;
+        }
+
+        if (nameStr) {
+          const nmSize = fitFontSize(ctx, nameStr, innerW - 20, isStory ? 84 : isSquare ? 58 : 72, '900', BDAY_DISPLAY_STACK);
+          const namePulse = 1 + Math.sin(phaseLoop * 2) * 0.025;
+          ctx.save();
+          ctx.translate(cardX + cardW / 2, ty + nameH / 2);
+          ctx.scale(namePulse, namePulse);
+          ctx.font = `900 ${nmSize}px ${BDAY_DISPLAY_STACK}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+          ctx.fillText(nameStr, 0, 4);
+          ctx.fillStyle = theme.wishName;
+          ctx.fillText(nameStr, 0, 0);
+          ctx.restore();
+          ty += nameH;
+        }
+
+        if (msgLines.length) {
+          ctx.save();
+          ctx.font = `600 ${msgFontSize}px ${BDAY_BODY_STACK}`;
+          ctx.fillStyle = theme.wishMsg;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          let ly = ty + 6 + msgLineH / 2;
+          for (const line of msgLines) {
+            ctx.fillText(line, cardX + cardW / 2, ly);
+            ly += msgLineH;
+          }
+          ctx.restore();
+          ty += msgBlockH;
+        }
+
+        if (tagStr) {
+          ctx.save();
+          const tgFont = isSquare ? 18 : isStory ? 23 : 20;
+          ctx.font = `700 ${tgFont}px ${BDAY_BODY_STACK}`;
+          const tw = Math.min(innerW - 20, ctx.measureText(tagStr).width + 44);
+          const th = isSquare ? 34 : isStory ? 42 : 38;
+          const tx = cardX + cardW / 2 - tw / 2;
+          const tyBox = ty + (tagH - th) / 2;
+          ctx.fillStyle = theme.tagBg;
+          ctx.strokeStyle = theme.tagBorder;
+          ctx.lineWidth = 2;
+          roundRectPath(ctx, tx, tyBox, tw, th, th / 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = theme.tagText;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tagStr, cardX + cardW / 2, tyBox + th / 2 + 1);
+          ctx.restore();
+        }
+
+        // 10. Left Vertical Rail: DJYM Logo (with Pulsing Golden Halo) + Scalloped D-J-Y-M Badges
+        const leftCX = leftW / 2 + 4;
+        const logoR = isSquare ? 58 : isStory ? 68 : 63;
+        const logoCY = bodyTop + logoR + 8;
+
+        // Expanding glowing halo ring behind the DJYM logo
+        const haloP = (p * 1.4) % 1;
+        ctx.save();
+        ctx.globalAlpha = (1 - haloP) * 0.72;
+        ctx.strokeStyle = theme.cardBorder;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(leftCX, logoCY, logoR + 4 + haloP * 22, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Subtle pulse on shared DJYM logo
+        ctx.save();
+        const logoScale = 1 + Math.sin(phaseLoop) * 0.03;
+        ctx.translate(leftCX, logoCY);
+        ctx.scale(logoScale, logoScale);
+        drawDJYMLogo(ctx, 0, 0, logoR, state.logoImg, theme.cardBorder);
+        ctx.restore();
+
+        const leftChars = String(state.bdayLeftRail || 'DJYM').replace(/\s+/g, '').toUpperCase().split('').slice(0, 8);
+        const lCount = Math.max(1, leftChars.length);
+        const badgesTop = logoCY + logoR + (isSquare ? 22 : 32);
+        const badgesBot = bodyBot - 12;
+        const badgesAvail = Math.max(80, badgesBot - badgesTop);
+        const badgeStep = badgesAvail / lCount;
+        const badgeR = Math.min(isSquare ? 48 : 54, Math.max(24, badgeStep * 0.40));
+
+        leftChars.forEach((ch, idx) => {
+          const bobY = Math.sin(phaseLoop * 2 + idx * 0.85) * 6;
+          const rot = Math.sin(phaseLoop + idx * 0.7) * 0.14 + phaseLoop * 0.18;
+          const cy = badgesTop + badgeStep * (idx + 0.5) + bobY;
+          drawScallopedBadge(ctx, leftCX, cy, badgeR, ch, rot, theme);
+        });
+
+        // 11. Right Vertical Rail: Bold Stacked Letters with Cascading Highlight Wave
+        const rightCX = w - rightW / 2 - 4;
+        const rightChars = String(state.bdayRightRail || 'ROCKSTAR').replace(/\s+/g, '').toUpperCase().split('').slice(0, 12);
+        const rCount = Math.max(1, rightChars.length);
+        const rPad = 18;
+        const rAvail = Math.max(100, bodyH - rPad * 2);
+        const rStep = rAvail / rCount;
+        const rFontSize = Math.min(isSquare ? 78 : isStory ? 96 : 86, Math.max(28, rStep * 0.78));
+
+        ctx.save();
+        ctx.font = `900 ${rFontSize}px ${BDAY_DISPLAY_STACK}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        rightChars.forEach((ch, idx) => {
+          const ry = bodyTop + rPad + rStep * (idx + 0.5);
+          const wavePos = p * (rCount + 2) - 1;
+          const dist = Math.abs(idx - wavePos);
+          const lit = clamp01(1 - dist / 1.4);
+          const letterScale = 1 + lit * 0.14;
+
+          ctx.save();
+          ctx.translate(rightCX, ry);
+          ctx.scale(letterScale, letterScale);
+          ctx.shadowColor = lit > 0.3 ? theme.railGlow : 'rgba(0, 0, 0, 0.35)';
+          ctx.shadowBlur = lit > 0.3 ? 16 : 6;
+          ctx.fillStyle = lit > 0.45 ? theme.railGlow : theme.railText;
+          ctx.fillText(ch, 0, 2);
+          ctx.restore();
+        });
+        ctx.restore();
+
+        // 12. Foreground Celebration Particles (Confetti Ribbons & Twinkling Star Sparkles in outer frame)
+        if (mode === 'party' || mode === 'confetti') {
+          for (const cf of BDAY_CONFETTI) {
+            const py = (((cf.y + t * cf.speedY) % 1.12) - 0.06) * h;
+            const px = cf.x * w + Math.sin(t * cf.swayFreq + cf.phase) * cf.swayAmp;
+            const flip = Math.cos(t * cf.flipSpeed + cf.phase);
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(t * cf.rotSpeed + cf.phase);
+            ctx.scale(Math.abs(flip) < 0.18 ? 0.18 : flip, 1);
+            ctx.fillStyle = theme.confetti[cf.colorIdx % theme.confetti.length];
+            if (cf.shape === 'circle') {
+              ctx.beginPath();
+              ctx.arc(0, 0, cf.w * 0.42, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillRect(-cf.w / 2, -cf.h / 2, cf.w, cf.h);
+            }
+            ctx.restore();
+          }
+        }
+
+        if (mode === 'party' || mode === 'confetti' || mode === 'sparkle') {
+          for (const sp of BDAY_SPARKLES) {
+            const tw = 0.25 + 0.75 * Math.abs(Math.sin(t * sp.freq + sp.phase));
+            ctx.save();
+            ctx.globalAlpha = tw;
+            drawStar4(ctx, sp.x * w, sp.y * h, sp.size * tw, sp.size * 0.30 * tw, sp.phase + t * 0.4, theme.sparkle);
+            ctx.restore();
+          }
+          // Corner accent sparkles on the white card border
+          const cardTw = 0.5 + 0.5 * Math.sin(phaseLoop * 2);
+          drawStar4(ctx, cardX + 2, cardY + 2, 16 + cardTw * 6, 5, phaseLoop * 0.5, theme.sparkle);
+          drawStar4(ctx, cardX + cardW - 2, cardY + 2, 14 + (1 - cardTw) * 6, 4.5, -phaseLoop * 0.5, theme.sparkle);
+          drawStar4(ctx, cardX + cardW - 2, cardY + cardH - 2, 15 + cardTw * 5, 4.5, phaseLoop * 0.4, theme.sparkle);
+          drawStar4(ctx, cardX + 2, cardY + cardH - 2, 13 + (1 - cardTw) * 6, 4, -phaseLoop * 0.4, theme.sparkle);
+        }
+
+        ctx.restore();
+      }
+
+      /* Master Template Dispatcher */
+      function renderPoster(ctx, w, h, t, duration) {
+        if (state.template === 'birthday') {
+          renderBirthdayPoster(ctx, w, h, t, duration);
+        } else {
+          renderAbhishekPoster(ctx, w, h, t, duration);
+        }
+      }
+
+      /* =====================================================================
+      4. EMBEDDED PURE-JS GIF89a ENCODER (Median-Cut + 5-5-5 LUT + 12-bit LZW)
          ZERO external scripts, ZERO Web Workers
       ===================================================================== */
       function buildMedianCutPalette(samples, maxColors) {
@@ -1918,21 +2769,18 @@
           out.push(block.length);
           for (let i = 0; i < block.length; i++) out.push(block[i]);
         }
-        out.push(0); // block terminator
+        out.push(0);
         return out;
       }
 
       function encodeGifFrameHeader(bytes, w, h, delayCs) {
-        // Graphic Control Extension (disposal = 1: do not dispose)
         bytes.push(0x21, 0xf9, 0x04, 0x04, delayCs & 0xff, (delayCs >> 8) & 0xff, 0x00, 0x00);
-        // Image Descriptor
         bytes.push(0x2c, 0x00, 0x00, 0x00, 0x00, w & 0xff, (w >> 8) & 0xff, h & 0xff, (h >> 8) & 0xff, 0x00);
-        // LZW min code size
         bytes.push(0x08);
       }
 
       /* =====================================================================
-5. FIXED & PERSISTENT MEDIA HELPERS (localStorage + Repo Files)
+      5. FIXED & PERSISTENT MEDIA HELPERS (localStorage + Repo Files)
       ===================================================================== */
       function safeGetStorage(key) {
         try { return localStorage.getItem(key); } catch (e) { return null; }
@@ -1946,6 +2794,7 @@
 
       function updateMediaStatusUI() {
         const gpEl = document.getElementById('groupPhotoStatus');
+        const bdEl = document.getElementById('bdayPhotoStatus');
         const lgEl = document.getElementById('logoStatus');
         if (gpEl) {
           gpEl.textContent =
@@ -1953,6 +2802,11 @@
             state.groupPhotoSource === 'saved' ? 'Saved Upload' :
             state.groupPhotoSource === 'custom' ? 'Custom Upload' :
             state.groupPhotoSource === 'loading' ? 'Loading...' : 'None';
+        }
+        if (bdEl) {
+          bdEl.textContent =
+            state.bdayPhotoSource === 'saved' ? 'Saved Upload' :
+            state.bdayPhotoSource === 'custom' ? 'Custom Upload' : 'None';
         }
         if (lgEl) {
           lgEl.textContent =
@@ -1990,6 +2844,7 @@
       }
 
       let groupLoadToken = 0;
+      let bdayLoadToken = 0;
       let logoLoadToken = 0;
 
       function loadImageCandidates(candidates, isValidToken, onSuccess, onFail) {
@@ -2066,7 +2921,7 @@
             state.logoSource = 'seal';
             updateMediaStatusUI();
             if (notify) {
-              showToast('No fixed logo found — using default vector seal. Add logo.png next to index.html.', 3600);
+              showToast('No fixed logo found. Using default vector seal.', 3600);
             }
           }
         );
@@ -2078,7 +2933,7 @@
         const remEl = document.getElementById('rememberUploadsToggle');
         if (remEl) remEl.checked = state.rememberUploads;
 
-        // Group Photo: saved override first, otherwise fixed repo file
+        // Group Photo
         const savedPhoto = state.rememberUploads ? safeGetStorage(STORAGE_KEYS.groupPhoto) : null;
         if (savedPhoto && savedPhoto.startsWith('data:image/')) {
           const token = ++groupLoadToken;
@@ -2099,7 +2954,27 @@
           loadFixedGroupPhoto(false);
         }
 
-        // Logo: saved override first, otherwise fixed repo file (fallback: vector seal)
+        // Birthday Photo (saved override if available)
+        const savedBday = state.rememberUploads ? safeGetStorage(STORAGE_KEYS.bdayPhoto) : null;
+        if (savedBday && savedBday.startsWith('data:image/')) {
+          const token = ++bdayLoadToken;
+          const img = new Image();
+          img.onload = () => {
+            if (token !== bdayLoadToken) return;
+            state.bdayImg = img;
+            state.bdayPhotoSource = 'saved';
+            updateMediaStatusUI();
+          };
+          img.onerror = () => {
+            if (token !== bdayLoadToken) return;
+            safeRemoveStorage(STORAGE_KEYS.bdayPhoto);
+            state.bdayPhotoSource = 'none';
+            updateMediaStatusUI();
+          };
+          img.src = savedBday;
+        }
+
+        // Shared Logo
         const savedLogo = state.rememberUploads ? safeGetStorage(STORAGE_KEYS.logo) : null;
         if (savedLogo && savedLogo.startsWith('data:image/')) {
           const token = ++logoLoadToken;
@@ -2122,7 +2997,7 @@
       }
 
       /* =====================================================================
-6. DOM WIRING, PLAYBACK LOOP & EXPORTS
+      6. DOM WIRING, PLAYBACK LOOP & EXPORTS
       ===================================================================== */
       const canvas = document.getElementById('posterCanvas');
       const ctx = canvas.getContext('2d');
@@ -2138,10 +3013,27 @@
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
       }
 
+      function getExportPrefix() {
+        if (state.template === 'birthday') {
+          const cleanName = String(state.bdayName || 'Wish').trim().replace(/[^a-zA-Z0-9_-]+/g, '-') || 'Wish';
+          return `DJYM-Bday-${cleanName}`;
+        }
+        const cleanNum = String(state.number || '565').trim().replace(/[^a-zA-Z0-9_-]+/g, '-') || '565';
+        return `DJYM-${cleanNum}`;
+      }
+
       function syncCanvasDimensions() {
         const fmt = FORMATS[state.format];
         canvas.width = fmt.w;
         canvas.height = fmt.h;
+      }
+
+      function syncTemplateUI() {
+        const isBday = state.template === 'birthday';
+        document.body.classList.toggle('tpl-birthday', isBday);
+        document.getElementById('tplAbhishek').classList.toggle('active', !isBday);
+        document.getElementById('tplBirthday').classList.toggle('active', isBday);
+        updateMediaStatusUI();
       }
 
       function updateDurationUI() {
@@ -2283,7 +3175,7 @@
 
         try {
           const samples = [];
-          for (const f of [0.22, 0.55, 0.88]) {
+          for (const f of [0.18, 0.52, 0.85]) {
             octx.save();
             octx.scale(targetW / fmt.w, targetH / fmt.h);
             renderPoster(octx, fmt.w, fmt.h, duration * f, duration);
@@ -2295,14 +3187,13 @@
           const mapColor = createColorMapper(palette);
 
           const bytes = [
-            0x47, 0x49, 0x46, 0x38, 0x39, 0x61, // GIF89a
+            0x47, 0x49, 0x46, 0x38, 0x39, 0x61,
             targetW & 0xff, (targetW >> 8) & 0xff,
             targetH & 0xff, (targetH >> 8) & 0xff,
-            0xf7, 0x00, 0x00 // Global Color Table flag, 256 colors
+            0xf7, 0x00, 0x00
           ];
           for (let i = 0; i < palette.length; i++) bytes.push(palette[i]);
 
-          // NETSCAPE 2.0 Infinite Loop Extension
           bytes.push(0x21, 0xff, 0x0b, 0x4e, 0x45, 0x54, 0x53, 0x43, 0x41, 0x50, 0x45, 0x32, 0x2e, 0x30, 0x03, 0x01, 0x00, 0x00, 0x00);
 
           const idxBuf = new Uint8Array(targetW * targetH);
@@ -2332,9 +3223,9 @@
             await new Promise((r) => setTimeout(r, 0));
           }
 
-          bytes.push(0x3b); // GIF trailer
+          bytes.push(0x3b);
           const blob = new Blob([new Uint8Array(bytes)], { type: 'image/gif' });
-          const filename = `DJYM-${state.number || '565'}-${state.format}-${duration}s.gif`;
+          const filename = `${getExportPrefix()}-${state.format}-${duration}s.gif`;
           openExportModal('gif', blob, filename,
             `<span>Resolution: <strong>${targetW}x${targetH}</strong></span>` +
             `<span>Duration: <strong>${duration}s (${frameCount} frames)</strong></span>`
@@ -2368,7 +3259,7 @@
       if (supportedVideoMime) {
         videoNote.textContent = `Video format detected: ${supportedVideoMime} (keep this tab open during recording).`;
       } else {
-        videoNote.textContent = 'Video recording is not supported in this browser — GIF and PNG exports work fully.';
+        videoNote.textContent = 'Video recording is not supported in this browser; GIF and PNG exports work fully.';
         document.getElementById('btnExportVideo').disabled = true;
       }
 
@@ -2383,8 +3274,9 @@
           await document.fonts.ready;
         }
 
-        // Paint an opaque, complete frame BEFORE captureStream so frame 0 / thumbnail is never blank.
-        const coverTime = state.countUp ? Math.min(durationSeconds, durationSeconds * 0.45) : 0;
+        const coverTime = (state.template === 'abhishek' && state.countUp)
+          ? Math.min(durationSeconds, durationSeconds * 0.45)
+          : 0;
         renderPoster(ectx, exportCanvas.width, exportCanvas.height, coverTime, durationSeconds);
         ctx.drawImage(exportCanvas, 0, 0, canvas.width, canvas.height);
 
@@ -2499,7 +3391,7 @@
             return;
           }
 
-          const filename = `DJYM-${state.number || '565'}-${state.format}-${duration}s.${result.ext}`;
+          const filename = `${getExportPrefix()}-${state.format}-${duration}s.${result.ext}`;
           openExportModal('video', result.blob, filename,
             `<span>Resolution: <strong>${fmt.w}x${fmt.h}</strong></span>` +
             `<span>Duration: <strong>${duration}s (${result.ext.toUpperCase()})</strong></span>`
@@ -2536,7 +3428,7 @@
         try {
           off.toBlob((blob) => {
             if (!blob) { showToast('PNG export failed.'); return; }
-            const filename = `DJYM-${state.number || '565'}-${state.format}.png`;
+            const filename = `${getExportPrefix()}-${state.format}.png`;
             openExportModal('png', blob, filename,
               `<span>Resolution: <strong>${fmt.w}x${fmt.h} (HD)</strong></span>`
             );
@@ -2547,8 +3439,19 @@
       });
 
       /* =====================================================================
-7. CONTROL LISTENERS & INITIALIZATION
+      7. CONTROL LISTENERS & INITIALIZATION
       ===================================================================== */
+      // Template Switcher
+      document.querySelectorAll('.tpl-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.template = btn.dataset.tpl;
+          state.t = 0;
+          state.lastTs = performance.now();
+          syncTemplateUI();
+          showToast(state.template === 'birthday' ? 'Switched to Birthday Wish template.' : 'Switched to Abhishek Poster template.');
+        });
+      });
+
       // Modal close & re-download
       document.getElementById('btnCloseModal').addEventListener('click', () => document.getElementById('exportModal').classList.remove('open'));
       document.getElementById('btnModalDone').addEventListener('click', () => document.getElementById('exportModal').classList.remove('open'));
@@ -2596,7 +3499,7 @@
         }
       });
 
-      // Design controls
+      // Format selector (shared)
       document.querySelectorAll('.fmt-btn').forEach((b) => {
         b.addEventListener('click', () => {
           document.querySelectorAll('.fmt-btn').forEach((x) => x.classList.remove('active'));
@@ -2605,6 +3508,8 @@
           syncCanvasDimensions();
         });
       });
+
+      // Abhishek Design Controls
       document.querySelectorAll('.theme-btn').forEach((b) => {
         b.addEventListener('click', () => {
           document.querySelectorAll('.theme-btn').forEach((x) => x.classList.remove('active'));
@@ -2616,6 +3521,18 @@
       document.getElementById('particleSelect').addEventListener('change', (e) => { state.particleMode = e.target.value; });
       document.getElementById('countUpToggle').addEventListener('change', (e) => { state.countUp = e.target.checked; });
       document.getElementById('pngSettledToggle').addEventListener('change', (e) => { state.pngSettled = e.target.checked; });
+
+      // Birthday Design Controls
+      document.querySelectorAll('.bday-theme-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.bday-theme-btn').forEach((x) => x.classList.remove('active'));
+          b.classList.add('active');
+          state.bdayTheme = b.dataset.btheme;
+        });
+      });
+      document.getElementById('bdayParticleSelect').addEventListener('change', (e) => { state.bdayParticleMode = e.target.value; });
+      document.getElementById('bdayBreatheToggle').addEventListener('change', (e) => { state.bdayBreathe = e.target.checked; });
+      document.getElementById('bdayBalloonsToggle').addEventListener('change', (e) => { state.bdayBalloons = e.target.checked; });
 
       // Photo & Logo upload (FileReader.readAsDataURL prevents canvas taint!)
       function loadImageFromFile(file, onLoad) {
@@ -2644,6 +3561,21 @@
         });
       }
 
+      function handleBdayPhotoUpload(file) {
+        loadImageFromFile(file, (img, dataUrl) => {
+          ++bdayLoadToken;
+          state.bdayImg = img;
+          const savedState = persistUpload(STORAGE_KEYS.bdayPhoto, dataUrl, img, false);
+          state.bdayPhotoSource = (savedState === 'saved' || savedState === 'saved-compressed') ? 'saved' : 'custom';
+          updateMediaStatusUI();
+          if (savedState === 'saved') showToast('Birthday photo uploaded & saved in browser.');
+          else if (savedState === 'saved-compressed') showToast('Birthday photo uploaded (compressed copy saved).');
+          else if (savedState === 'too-large') showToast('Birthday photo loaded (too large to save across reloads).', 3200);
+          else showToast('Birthday photo loaded for this session.');
+        });
+      }
+
+      // Abhishek Group Photo Listeners
       const photoInput = document.getElementById('groupPhotoInput');
       const dropzone = document.getElementById('photoDropzone');
       if (dropzone) {
@@ -2688,6 +3620,47 @@
       });
       document.getElementById('softFadeToggle').addEventListener('change', (e) => { state.softFade = e.target.checked; });
 
+      // Birthday Photo Listeners
+      const bdayPhotoInput = document.getElementById('bdayPhotoInput');
+      const bdayDropzone = document.getElementById('bdayPhotoDropzone');
+      if (bdayDropzone) {
+        bdayDropzone.addEventListener('click', () => { if (bdayPhotoInput) bdayPhotoInput.click(); });
+        ['dragenter', 'dragover'].forEach((ev) => bdayDropzone.addEventListener(ev, (e) => { e.preventDefault(); bdayDropzone.classList.add('drag-over'); }));
+        ['dragleave', 'drop'].forEach((ev) => bdayDropzone.addEventListener(ev, (e) => { e.preventDefault(); bdayDropzone.classList.remove('drag-over'); }));
+        bdayDropzone.addEventListener('drop', (e) => {
+          if (e.dataTransfer.files[0]) handleBdayPhotoUpload(e.dataTransfer.files[0]);
+        });
+      }
+      document.getElementById('btnUploadBdayPhoto').addEventListener('click', () => { if (bdayPhotoInput) bdayPhotoInput.click(); });
+      document.getElementById('btnRemoveBdayPhoto').addEventListener('click', () => {
+        ++bdayLoadToken;
+        state.bdayImg = null;
+        safeRemoveStorage(STORAGE_KEYS.bdayPhoto);
+        state.bdayPhotoSource = 'none';
+        updateMediaStatusUI();
+        showToast('Birthday photo removed.');
+      });
+      if (bdayPhotoInput) {
+        bdayPhotoInput.addEventListener('change', (e) => {
+          if (e.target.files[0]) handleBdayPhotoUpload(e.target.files[0]);
+          e.target.value = '';
+        });
+      }
+
+      document.getElementById('bdayZoomSlider').addEventListener('input', (e) => {
+        state.bdayZoom = parseFloat(e.target.value);
+        document.getElementById('bdayZoomVal').textContent = `${Math.round(state.bdayZoom * 100)}%`;
+      });
+      document.getElementById('bdayPanXSlider').addEventListener('input', (e) => {
+        state.bdayPanX = parseInt(e.target.value, 10);
+        document.getElementById('bdayPanXVal').textContent = `${state.bdayPanX}%`;
+      });
+      document.getElementById('bdayPanYSlider').addEventListener('input', (e) => {
+        state.bdayPanY = parseInt(e.target.value, 10);
+        document.getElementById('bdayPanYVal').textContent = `${state.bdayPanY}%`;
+      });
+
+      // Shared Logo Listeners
       const logoInput = document.getElementById('logoInput');
       document.getElementById('btnUploadLogo').addEventListener('click', () => { if (logoInput) logoInput.click(); });
       document.getElementById('btnResetLogoFixed').addEventListener('click', () => {
@@ -2726,8 +3699,10 @@
         safeSetStorage(STORAGE_KEYS.rememberUploads, state.rememberUploads ? '1' : '0');
         if (!state.rememberUploads) {
           safeRemoveStorage(STORAGE_KEYS.groupPhoto);
+          safeRemoveStorage(STORAGE_KEYS.bdayPhoto);
           safeRemoveStorage(STORAGE_KEYS.logo);
           if (state.groupPhotoSource === 'saved') state.groupPhotoSource = 'custom';
+          if (state.bdayPhotoSource === 'saved') state.bdayPhotoSource = 'custom';
           if (state.logoSource === 'saved') state.logoSource = 'custom';
           updateMediaStatusUI();
           showToast('Saved uploads cleared. Reloading will use fixed files.');
@@ -2736,7 +3711,7 @@
         }
       });
 
-      // Text bindings
+      // Text bindings (both templates)
       const textMap = [
         ['inBlessing', 'blessing'],
         ['inTitle', 'title'],
@@ -2747,18 +3722,46 @@
         ['inVenueAddress', 'venueAddress'],
         ['inDate', 'date'],
         ['inContact', 'contact'],
-        ['inSocial', 'social']
+        ['inSocial', 'social'],
+        ['inBdayOrg', 'bdayOrg'],
+        ['inBdayHeading', 'bdayHeading'],
+        ['inBdayName', 'bdayName'],
+        ['inBdayMessage', 'bdayMessage'],
+        ['inBdayTag', 'bdayTag'],
+        ['inBdayLeftRail', 'bdayLeftRail'],
+        ['inBdayRightRail', 'bdayRightRail']
       ];
       function syncTextInputs() {
-        textMap.forEach(([id, key]) => { document.getElementById(id).value = state[key]; });
+        textMap.forEach(([id, key]) => {
+          const el = document.getElementById(id);
+          if (el) el.value = state[key];
+        });
       }
       textMap.forEach(([id, key]) => {
-        document.getElementById(id).addEventListener('input', (e) => { state[key] = e.target.value; });
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', (e) => { state[key] = e.target.value; });
+        }
       });
 
-      // Reset Defaults (also restores fixed repo images)
+      // Reset Defaults (resets the currently active template)
       document.getElementById('btnResetDefaults').addEventListener('click', () => {
-        Object.assign(state, DEFAULTS);
+        if (state.template === 'birthday') {
+          Object.assign(state, BDAY_DEFAULTS);
+          document.querySelectorAll('.bday-theme-btn').forEach((b) => b.classList.toggle('active', b.dataset.btheme === state.bdayTheme));
+          document.getElementById('bdayParticleSelect').value = state.bdayParticleMode;
+          document.getElementById('bdayBreatheToggle').checked = state.bdayBreathe;
+          document.getElementById('bdayBalloonsToggle').checked = state.bdayBalloons;
+          document.getElementById('bdayZoomSlider').value = '1'; document.getElementById('bdayZoomVal').textContent = '100%';
+          document.getElementById('bdayPanXSlider').value = '0'; document.getElementById('bdayPanXVal').textContent = '0%';
+          document.getElementById('bdayPanYSlider').value = '0'; document.getElementById('bdayPanYVal').textContent = '0%';
+          syncTextInputs();
+          state.t = 0;
+          showToast('Birthday template defaults restored.');
+          return;
+        }
+
+        Object.assign(state, ABHISHEK_DEFAULTS);
         safeRemoveStorage(STORAGE_KEYS.groupPhoto);
         safeRemoveStorage(STORAGE_KEYS.logo);
         syncCanvasDimensions();
@@ -2777,11 +3780,12 @@
         loadFixedGroupPhoto(false);
         loadFixedLogo(false);
         state.t = 0;
-        showToast('Defaults and fixed images restored.');
+        showToast('Abhishek defaults and fixed images restored.');
       });
 
       // Boot
       syncCanvasDimensions();
+      syncTemplateUI();
       syncTextInputs();
       updateDurationUI();
       initFixedAndSavedMedia();
